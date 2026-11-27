@@ -1,10 +1,11 @@
 """Data models for the Merkle-Hellman cryptosystem."""
 
 from dataclasses import dataclass
-from math import gcd
 from typing import TypeAlias
 
+from .number_theory import gcd
 from .superincreasing import is_superincreasing
+
 
 BitVector: TypeAlias = tuple[int, ...]
 
