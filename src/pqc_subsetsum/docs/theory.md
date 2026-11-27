@@ -380,6 +380,274 @@ matematico del crittosistema di Merkle-Hellman,
 ma non rappresenta da sola una garanzia
 di sicurezza crittografica.
 
+## 4. Il crittosistema di Merkle-Hellman
+
+### 4.1 Definizione formale
+
+Il crittosistema di Merkle-Hellman è uno schema
+di cifratura a chiave pubblica basato sul problema
+Subset Sum.
+
+Adottando la notazione crittografica standard,
+lo schema è definito dalla tripla di algoritmi:
+
+$$
+\Pi=(\mathsf{Gen},\mathsf{Enc},\mathsf{Dec})
+$$
+
+dove:
+
+- $\mathsf{Gen}$ genera una coppia di chiavi.
+- $\mathsf{Enc}$ cifra un messaggio mediante
+  la chiave pubblica.
+- $\mathsf{Dec}$ decifra un ciphertext mediante
+  la chiave privata.
+
+Indicando con $n$ la dimensione del blocco,
+lo spazio dei messaggi è definito come:
+
+$$
+\mathcal{M}_n=\{0,1\}^n
+$$
+
+Il parametro $n$ rappresenta la dimensione
+del blocco e non garantisce, di per sé,
+un determinato livello di sicurezza.
+
+### 4.2 Generazione delle chiavi - Gen
+
+L'algoritmo di generazione delle chiavi riceve
+in input il parametro dimensionale $1^n$
+e restituisce una coppia di chiavi:
+
+$$
+(pk,sk)\leftarrow\mathsf{Gen}(1^n)
+$$
+
+L'algoritmo esegue i seguenti passaggi:
+
+1. Genera una sequenza supercrescente
+   $S=(s_1,\ldots,s_n)$.
+
+2. Seleziona un modulo $Q$ tale che:
+
+$$
+Q>\sum_{i=1}^{n}s_i
+$$
+
+3. Seleziona un moltiplicatore $W$ tale che:
+
+$$
+1\leq W<Q,\qquad \gcd(W,Q)=1
+$$
+
+4. Calcola la sequenza pubblica $P$:
+
+$$
+p_i=(s_iW)\bmod Q
+$$
+
+La chiave pubblica è definita come:
+
+$$
+pk=P=(p_1,\ldots,p_n)
+$$
+
+La chiave privata è definita come:
+
+$$
+sk=(S,W,Q)
+$$
+
+Pseudocodice:
+
+    Gen(n):
+        S = GenerateSuperincreasingSequence(n)
+        Q = SelectModulus(S)
+        W = SelectCoprime(Q)
+
+        P = vettore di n elementi
+
+        for i = 1 to n:
+            P[i] = (S[i] * W) mod Q
+
+        pk = P
+        sk = (S, W, Q)
+
+        return (pk, sk)
+
+La generazione delle chiavi è randomizzata.
+Le politiche di campionamento dei parametri
+saranno definite durante la progettazione
+dell'implementazione sperimentale.
+
+### 4.3 Cifratura - Enc
+
+L'algoritmo di cifratura riceve in input
+la chiave pubblica $pk$ e un messaggio
+$m\in\mathcal{M}_n$.
+
+$$
+C\leftarrow\mathsf{Enc}(pk,m)
+$$
+
+Il messaggio è rappresentato da un vettore binario:
+
+$$
+m=(m_1,\ldots,m_n)
+$$
+
+Il ciphertext è ottenuto mediante il prodotto
+scalare tra il messaggio e la chiave pubblica:
+
+$$
+C=\sum_{i=1}^{n}m_i p_i
+$$
+
+L'algoritmo di cifratura è deterministico.
+
+Pseudocodice:
+
+    Enc(pk, m):
+        C = 0
+
+        for i = 1 to n:
+            C = C + m[i] * pk[i]
+
+        return C
+
+Il ciphertext è un intero non negativo.
+Non viene applicata alcuna riduzione modulare
+al risultato del prodotto scalare.
+
+### 4.4 Decifratura - Dec
+
+L'algoritmo di decifratura riceve in input
+la chiave privata $sk$ e il ciphertext $C$.
+
+$$
+m'\leftarrow\mathsf{Dec}(sk,C)
+$$
+
+Si calcola inizialmente l'inverso moltiplicativo
+modulare di $W$:
+
+$$
+W^{-1}\bmod Q
+$$
+
+Successivamente si trasforma il ciphertext
+mediante:
+
+$$
+C'=(CW^{-1})\bmod Q
+$$
+
+Il valore ottenuto rappresenta il target
+del problema Subset Sum associato
+alla sequenza supercrescente privata $S$.
+
+Il messaggio viene quindi ricostruito
+mediante l'algoritmo greedy:
+
+$$
+m'=\mathsf{Greedy}(S,C')
+$$
+
+Pseudocodice:
+
+    Dec(sk, C):
+        (S, W, Q) = sk
+
+        W_inv = ModularInverse(W, Q)
+        C_prime = (C * W_inv) mod Q
+
+        m = Greedy(S, C_prime)
+
+        if m == FAILURE:
+            return FAILURE
+
+        return m
+
+L'algoritmo restituisce il vettore ricostruito
+oppure un simbolo di errore, indicato con $\bot$,
+se il greedy non trova una soluzione esatta.
+
+Tale controllo non costituisce un meccanismo
+di autenticazione del ciphertext.
+
+### 4.5 Esempio di funzionamento
+
+Si considerino i seguenti parametri:
+
+$$
+S=(2,5,11,23),\quad W=17,\quad Q=47
+$$
+
+La chiave pubblica risultante è:
+
+$$
+pk=(34,38,46,15)
+$$
+
+La chiave privata è:
+
+$$
+sk=((2,5,11,23),17,47)
+$$
+
+Dato il messaggio:
+
+$$
+m=(1,1,0,1)
+$$
+
+l'algoritmo di cifratura produce:
+
+$$
+C=34+38+15=87
+$$
+
+Poiché:
+
+$$
+W^{-1}=36\pmod{47}
+$$
+
+la trasformazione del ciphertext produce:
+
+$$
+C'=(87\cdot36)\bmod47=30
+$$
+
+Applicando l'algoritmo greedy alla sequenza
+privata si ottiene:
+
+$$
+30=2+5+23
+$$
+
+Pertanto:
+
+$$
+m'=(1,1,0,1)=m
+$$
+
+### 4.6 Considerazione sulla sicurezza
+
+La possibilità di ricondurre il ciphertext
+a un'istanza supercrescente di Subset Sum
+costituisce il meccanismo centrale dello schema.
+
+Tuttavia, la variante di base di Merkle-Hellman
+è stata violata mediante un algoritmo
+in tempo polinomiale proposto da Adi Shamir.
+
+Il crittosistema viene pertanto utilizzato
+nel presente progetto come caso di studio
+algoritmico e didattico, non come soluzione
+crittografica sicura o post-quantistica.
+
 
 
 
@@ -392,4 +660,7 @@ di sicurezza crittografica.
   [Hiding Information and Signatures in Trapdoor Knapsacks](https://ee.stanford.edu/~hellman/publications/30.pdf),
   IEEE Transactions on Information Theory, 1978.
 - MIT OpenCourseWare, [Principles of Discrete Applied Mathematics - Lecture 10: Modular Arithmetic](https://ocw.mit.edu/courses/18-200-principles-of-discrete-applied-mathematics-spring-2024/resources/18200-lecture-10-version-3_mp4/), 2024.
+- MIT, [Public Key Encryption](https://61600.csail.mit.edu/2022/lec/l11-pub-enc.pdf), 2022.
+- A. Shamir, [A Polynomial-Time Algorithm for Breaking the Basic Merkle-Hellman Cryptosystem](https://www-igm.univ-mlv.fr/~jyt/Crypto/crack_merkle_hellman.pdf),
+  IEEE Transactions on Information Theory, 1984.
 
