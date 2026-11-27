@@ -169,9 +169,14 @@ Nel secondo caso, anche includendo tutti
 gli elementi rimanenti, non sarebbe
 possibile raggiungere il target.
 
-Entrambe le condizioni sono necessarie
-per garantire che il ramo possa contenere
-una soluzione valida.
+Affinché un ramo possa contenere una soluzione
+valida, è necessario che:
+
+$$
+0\leq r\leq R_i
+$$
+
+Tale condizione è necessaria, ma non sufficiente.
 
 ### 3.4 Ordinamento dei pesi
 
@@ -323,4 +328,253 @@ distribuzioni e scelte dei parametri.
 - NIST,
   [FIPS 203 - Module-Lattice-Based Key-Encapsulation Mechanism Standard](https://csrc.nist.gov/pubs/fips/203/final),
   2024.
+
+
+
+## 5. Analisi critica della sicurezza
+
+### 5.1 NP-completezza e sicurezza crittografica
+
+La NP-completezza del problema Subset Sum
+riguarda la complessità nel caso peggiore.
+
+Un crittosistema, tuttavia, genera istanze
+secondo una particolare distribuzione,
+che può presentare proprietà strutturali
+sfruttabili da un avversario.
+
+Pertanto, la difficoltà computazionale
+del problema generale non costituisce
+una dimostrazione della sicurezza
+di Merkle-Hellman.
+
+### 5.2 Sicurezza IND-CPA
+
+La sicurezza IND-CPA richiede che un avversario
+non possa distinguere efficientemente
+la cifratura di due messaggi a sua scelta.
+
+Nel crittosistema Merkle-Hellman,
+l'algoritmo di cifratura è deterministico.
+
+Consideriamo due messaggi distinti:
+
+$$
+m_0=(0,\ldots,0)
+$$
+
+$$
+m_1=(1,0,\ldots,0)
+$$
+
+Le rispettive cifrature sono:
+
+$$
+C_0=\mathsf{Enc}(pk,m_0)=0
+$$
+
+$$
+C_1=\mathsf{Enc}(pk,m_1)=p_1
+$$
+
+Poiché $p_1>0$, i ciphertext sono distinti.
+
+Ricevuta la cifratura di uno dei due messaggi,
+l'avversario può determinare quale messaggio
+sia stato cifrato con probabilità pari a 1.
+
+Lo schema non soddisfa quindi
+la proprietà di sicurezza IND-CPA.
+
+### 5.3 Attacco di Shamir
+
+Adi Shamir dimostrò che la struttura modulare
+della variante di base di Merkle-Hellman
+può essere sfruttata mediante un attacco
+in tempo polinomiale.
+
+Tale attacco non richiede la risoluzione
+del problema Subset Sum generale
+mediante una ricerca esaustiva.
+
+Il risultato evidenzia che le proprietà
+strutturali delle istanze generate
+possono compromettere la sicurezza
+dell'intero crittosistema.
+
+L'attacco di Shamir non viene implementato
+nel presente progetto, che si concentra
+sugli algoritmi di ricerca Subset Sum.
+
+### 5.4 Definizione di reticolo
+
+Siano $\mathbf b_1,\ldots,\mathbf b_d$
+vettori linearmente indipendenti.
+
+Il reticolo generato da tali vettori è:
+
+$$
+L=
+\left\{
+\sum_{i=1}^{d}z_i\mathbf b_i
+\mid z_i\in\mathbb Z
+\right\}
+$$
+
+Il problema Shortest Vector Problem (SVP)
+consiste nell'individuare un vettore
+non nullo di norma minima appartenente
+al reticolo.
+
+### 5.5 Algoritmo LLL
+
+L'algoritmo Lenstra-Lenstra-Lovasz (LLL)
+è un algoritmo di riduzione delle basi
+dei reticoli.
+
+Data una base di un reticolo,
+l'algoritmo produce in tempo polinomiale
+una base ridotta dello stesso reticolo.
+
+Nella formulazione classica,
+con parametro di riduzione pari a 3/4,
+il primo vettore della base ridotta soddisfa:
+
+$$
+\|\mathbf b_1\|
+\leq
+2^{(d-1)/2}\lambda_1(L)
+$$
+
+dove $\lambda_1(L)$ rappresenta
+la norma del vettore non nullo più corto.
+
+LLL non garantisce quindi
+la soluzione esatta del problema SVP.
+
+Il fattore di approssimazione teorico
+cresce esponenzialmente rispetto
+alla dimensione del reticolo.
+
+### 5.6 Collegamento tra Subset Sum e reticoli
+
+Il problema Subset Sum può essere
+riformulato come un problema geometrico
+sui reticoli.
+
+Dato un ciphertext positivo C,
+si considerino i vettori:
+
+$$
+\mathbf v_i=(\mathbf u_i,Mp_i)
+$$
+
+per $i=1,\ldots,n$, dove $\mathbf u_i$
+è il corrispondente vettore della base canonica
+e M è un intero positivo.
+
+Si aggiunga il vettore:
+
+$$
+\mathbf v_{n+1}=(\mathbf 0,MC)
+$$
+
+Se esiste un vettore binario m tale che:
+
+$$
+\sum_{i=1}^{n}m_ip_i=C
+$$
+
+allora il reticolo generato contiene
+il seguente vettore:
+
+$$
+\sum_{i=1}^{n}m_i\mathbf v_i
+-\mathbf v_{n+1}
+=(\mathbf m,0)
+$$
+
+Il vettore soluzione ha norma al più:
+
+$$
+\sqrt n
+$$
+
+Questo collegamento permette di studiare
+particolari istanze di Subset Sum attraverso
+tecniche di riduzione dei reticoli.
+
+Tuttavia, possono esistere altri vettori
+corti che non corrispondono
+a soluzioni binarie valide.
+
+La riduzione LLL non garantisce pertanto
+il recupero della soluzione in ogni istanza.
+
+### 5.7 Densità delle istanze Subset Sum
+
+Un parametro utilizzato nell'analisi
+delle istanze Subset Sum è la densità:
+
+$$
+d(P)=\frac{n}{\log_2(\max_i p_i)}
+$$
+
+definita quando il massimo peso è
+strettamente maggiore di 1.
+
+Particolari famiglie di istanze
+a bassa densità possono essere affrontate
+efficacemente mediante tecniche
+di riduzione dei reticoli.
+
+La densità rappresenta quindi
+un ulteriore parametro utile
+per caratterizzare le istanze sperimentali.
+
+### 5.8 Collegamento con LWE
+
+Anche nell'analisi di LWE vengono utilizzate
+tecniche basate sui reticoli.
+
+L'esistenza di algoritmi di riduzione
+in tempo polinomiale non implica
+che il problema LWE generale
+possa essere risolto efficientemente.
+
+La sicurezza dipende dalla formulazione
+del problema, dalle distribuzioni
+e dalla scelta dei parametri.
+
+### 5.9 Limiti della valutazione sperimentale
+
+Gli attacchi implementati nel progetto
+sono la programmazione dinamica
+e il backtracking con potatura.
+
+Il loro costo computazionale
+sarà analizzato sperimentalmente.
+
+Il fallimento di un attacco entro
+un determinato limite di risorse
+non costituisce una prova di sicurezza.
+
+In particolare, i risultati ottenuti
+non rappresentano un limite inferiore
+alla complessità di tutti i possibili attacchi.
+
+### 5.10 Riferimenti
+
+- A. Shamir,
+  [A Polynomial-Time Algorithm for Breaking the Basic Merkle-Hellman Cryptosystem](https://doi.org/10.1109/TIT.1984.1056964),
+  IEEE Transactions on Information Theory, 1984.
+
+- A. K. Lenstra, H. W. Lenstra Jr., L. Lovasz,
+  [Factoring Polynomials with Rational Coefficients](https://doi.org/10.1007/BF01457454),
+  Mathematische Annalen, 1982.
+
+- J. C. Lagarias, A. M. Odlyzko,
+  [Solving Low-Density Subset Sum Problems](https://doi.org/10.1145/2455.2461),
+  Journal of the ACM, 1985.
+
 
