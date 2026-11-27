@@ -652,10 +652,15 @@ def generate_plots(
     return paths
 
 
-def main() -> None:
+def main(
+    argv: Sequence[str] | None = None,
+    *,
+    prog: str | None = None,
+) -> None:
     """Command-line entry point for statistical analysis."""
 
     parser = argparse.ArgumentParser(
+        prog=prog,
         description="Generate benchmark summaries and figures.",
     )
 
@@ -677,7 +682,7 @@ def main() -> None:
         default=Path("results/plots"),
     )
 
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     try:
         rows = load_results(args.input)

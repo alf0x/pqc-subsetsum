@@ -184,3 +184,33 @@ La separazione tra dati grezzi, elaborazione e
 rappresentazione grafica consente di ripetere
 l'analisi senza eseguire nuovamente i benchmark.
 
+
+## 12. Esecuzione tramite la CLI generale
+
+La campagna sperimentale può essere avviata
+mediante il comando:
+
+    pqc-subsetsum benchmark
+
+La successiva analisi statistica e grafica
+può essere eseguita mediante:
+
+    pqc-subsetsum plot
+
+Entrambi i comandi delegano la definizione
+e la validazione degli argomenti ai rispettivi
+moduli runner.py e plotter.py.
+
+Per consultare i parametri disponibili:
+
+    pqc-subsetsum benchmark --help
+    pqc-subsetsum plot --help
+
+Rimane inoltre possibile eseguire direttamente
+i singoli moduli Python.
+
+L'introduzione della CLI non modifica
+la metodologia sperimentale, gli algoritmi
+o il formato dei risultati.
+
+

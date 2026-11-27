@@ -318,10 +318,15 @@ def write_csv(
             writer.writerow(asdict(record))
 
 
-def main() -> None:
+def main(
+    argv: Sequence[str] | None = None,
+    *,
+    prog: str | None = None,
+) -> None:
     """Command-line entry point for the benchmark runner."""
 
     parser = argparse.ArgumentParser(
+        prog=prog,
         description="Benchmark the Merkle-Hellman cryptosystem.",
     )
 
@@ -375,7 +380,7 @@ def main() -> None:
         default=Path("results/benchmark.csv"),
     )
 
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     print("Running benchmark...", flush=True)
 

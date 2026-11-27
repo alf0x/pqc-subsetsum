@@ -349,3 +349,54 @@ e analizzati mediante Matplotlib.
 8. Test di integrazione.
 9. Algoritmi di cifranalisi.
 10. Suite di benchmarking.
+
+
+## Interfaccia a riga di comando (CLI)
+
+Il progetto espone un'interfaccia a riga di comando
+attraverso il modulo cli.py.
+
+Il file __main__.py costituisce il punto di ingresso
+del package Python e consente l'esecuzione mediante:
+
+    python -m pqc_subsetsum
+
+Il comando pqc-subsetsum viene inoltre registrato
+attraverso la configurazione project.scripts
+del file pyproject.toml.
+
+La CLI supporta i seguenti sottocomandi:
+
+- demo: generazione delle chiavi, cifratura
+  e decifratura di un messaggio binario.
+- attack: esecuzione degli algoritmi di attacco
+  mediante programmazione dinamica e backtracking.
+- lwe: dimostrazione del problema Learning With Errors.
+- benchmark: esecuzione della campagna sperimentale.
+- plot: elaborazione statistica e generazione dei grafici.
+
+L'interfaccia non implementa direttamente
+gli algoritmi crittografici o di crittanalisi,
+ma delega le operazioni ai moduli specializzati.
+
+Gli attacchi ricevono esclusivamente la chiave
+pubblica e il ciphertext. Il messaggio originale
+viene utilizzato dal livello di presentazione
+soltanto per verificare la correttezza del risultato.
+
+Il codice di uscita 0 indica il corretto completamento
+del comando, anche quando un attacco raggiunge
+un limite computazionale previsto.
+
+Il codice 1 indica un risultato inatteso
+o una violazione della correttezza.
+
+Il codice 2 indica un errore negli argomenti
+forniti attraverso la riga di comando.
+
+Le dimostrazioni possono essere riprodotte mediante
+la configurazione esplicita del seed.
+
+Il generatore pseudocasuale deterministico viene
+utilizzato esclusivamente a scopo didattico.
+
