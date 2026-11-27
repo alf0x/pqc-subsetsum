@@ -109,3 +109,123 @@ Durante gli esperimenti saranno distinti:
 - Soluzione trovata.
 - Nessuna soluzione esistente.
 - Limite computazionale raggiunto.
+
+## 3. Attacco mediante backtracking
+
+### 3.1 Spazio di ricerca
+
+Il problema Subset Sum può essere rappresentato
+mediante un albero binario delle decisioni.
+
+Ogni livello dell'albero corrisponde
+a un elemento della chiave pubblica.
+
+I due rami rappresentano rispettivamente
+l'inclusione e l'esclusione dell'elemento.
+
+Lo spazio delle possibili soluzioni contiene:
+
+$$
+2^n
+$$
+
+vettori binari.
+
+### 3.2 Ricerca in profondità
+
+L'algoritmo esplora l'albero mediante
+una strategia Depth-First Search (DFS).
+
+Per ogni nodo vengono mantenuti:
+
+- La profondità corrente.
+- Il target residuo.
+- La decisione relativa all'ultimo elemento.
+
+L'implementazione utilizza uno stack esplicito
+per evitare i limiti della ricorsione di Python.
+
+### 3.3 Potatura dei rami
+
+Sia $r$ il target residuo e sia $R_i$
+la somma degli elementi ancora disponibili.
+
+Un ramo può essere eliminato quando:
+
+$$
+r<0
+$$
+
+oppure:
+
+$$
+r>R_i
+$$
+
+Nel primo caso la somma selezionata
+ha già superato il target.
+
+Nel secondo caso, anche includendo tutti
+gli elementi rimanenti, non sarebbe
+possibile raggiungere il target.
+
+Entrambe le condizioni sono necessarie
+per garantire che il ramo possa contenere
+una soluzione valida.
+
+### 3.4 Ordinamento dei pesi
+
+Prima della ricerca, gli elementi della chiave
+pubblica vengono ordinati in senso decrescente.
+
+Questa scelta euristica può favorire
+l'individuazione anticipata delle condizioni
+di potatura e delle soluzioni.
+
+Gli indici originali vengono conservati
+per ricostruire correttamente il messaggio.
+
+L'ordinamento non modifica la correttezza
+dell'algoritmo.
+
+### 3.5 Complessità computazionale
+
+L'ordinamento iniziale richiede
+$O(n\log n)$ confronti.
+
+Nel caso peggiore l'albero binario contiene:
+
+$$
+2^{n+1}-1
+$$
+
+nodi.
+
+La complessità temporale nel modello
+a costo aritmetico unitario è pertanto:
+
+$$
+O(2^n)
+$$
+
+La strategia DFS richiede uno spazio
+di $O(n)$ elementi ausiliari, considerando
+lo stack, le decisioni e le somme residue.
+
+Il costo effettivo in bit dipende inoltre
+dalla dimensione degli interi utilizzati.
+
+### 3.6 Limite computazionale
+
+L'implementazione impone un limite
+configurabile sul numero di nodi visitati.
+
+Vengono conteggiati anche i nodi
+successivamente eliminati mediante potatura.
+
+Se il limite viene raggiunto prima
+del completamento della ricerca,
+l'algoritmo restituisce LIMIT_REACHED.
+
+Tale risultato non dimostra
+l'inesistenza di una soluzione.
