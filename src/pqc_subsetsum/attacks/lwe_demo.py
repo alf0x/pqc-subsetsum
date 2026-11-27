@@ -7,7 +7,6 @@ from random import Random, SystemRandom
 
 from pqc_subsetsum.crypto.number_theory import modular_inverse
 
-
 Vector = tuple[int, ...]
 Matrix = tuple[Vector, ...]
 

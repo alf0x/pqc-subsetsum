@@ -6,10 +6,10 @@ from .keygen import gen
 from .models import BitVector, PrivateKey, PublicKey
 
 __all__ = [
-    "gen",
-    "enc",
-    "dec",
     "BitVector",
     "PrivateKey",
     "PublicKey",
+    "dec",
+    "enc",
+    "gen",
 ]

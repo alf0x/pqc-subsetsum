@@ -10,7 +10,6 @@ from pqc_subsetsum.crypto.number_theory import (
     modular_inverse,
 )
 
-
 INTEGER_PAIRS = [
     (48, 18),
     (17, 47),

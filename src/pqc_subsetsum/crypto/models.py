@@ -6,7 +6,6 @@ from typing import TypeAlias
 from .number_theory import gcd
 from .superincreasing import is_superincreasing
 
-
 BitVector: TypeAlias = tuple[int, ...]
 
 

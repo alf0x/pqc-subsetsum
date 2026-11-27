@@ -3,7 +3,6 @@
 import argparse
 import csv
 import math
-
 from collections import defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -14,9 +13,8 @@ import matplotlib
 
 matplotlib.use("Agg")
 
-import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.lines import Line2D  # noqa: E402
-
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 
 BASE_METRICS = (
     "gen_ns",

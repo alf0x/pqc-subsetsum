@@ -1,7 +1,6 @@
 """Command-line interface for the experimental project."""
 
 import argparse
-
 from collections.abc import Sequence
 from random import Random
 

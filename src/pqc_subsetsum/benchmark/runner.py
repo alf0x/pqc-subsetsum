@@ -4,7 +4,6 @@ import argparse
 import csv
 import platform
 import tracemalloc
-
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass, fields
 from math import log2
@@ -17,7 +16,6 @@ from pqc_subsetsum.attacks.backtrack import backtracking_attack
 from pqc_subsetsum.attacks.dp_attack import dp_attack
 from pqc_subsetsum.attacks.models import AttackResult, AttackStatus
 from pqc_subsetsum.crypto import dec, enc, gen
-
 
 DEFAULT_SIZES = (8, 12, 16, 20, 24, 32, 64, 128)
 DEFAULT_GAPS = (1, 16, 256)
