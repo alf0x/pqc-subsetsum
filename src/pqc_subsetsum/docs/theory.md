@@ -84,7 +84,7 @@ esponenzialmente rispetto al numero di elementi.
 
 ### 1.6 Collegamento con la crittografia
 
-Un messaggiobinario può essere rappresentato come
+Un messaggio binario può essere rappresentato come
 un vettore $m \in \{0,1\}^n$.
 
 Data una sequenza pubblica $P=(p_1,\ldots,p_n)$,
@@ -100,4 +100,126 @@ cifrato corrisponde a un problema di ricerca Subset Sum.
 Tuttavia, la NP-completezza del problema generale
 non costituisce una dimostrazione della sicurezza
 di un crittosistema basato su particolari istanze.
+
+## 2. Sequenze supercrescenti
+
+### 2.1 Definizione
+
+Una sequenza di interi positivi $S=(s_1,\ldots,s_n)$
+è detta supercrescente se:
+
+$$
+\forall i \in \{2,\ldots,n\}, \quad
+s_i > \sum_{j=1}^{i-1} s_j
+$$
+
+Questa proprietà identifica una particolare famiglia
+di istanze del problema Subset Sum per le quali esiste
+un algoritmo risolutivo greedy.
+
+### 2.2 Algoritmo greedy
+
+L'algoritmo considera gli elementi della sequenza
+in ordine decrescente.
+
+A ogni iterazione, se l'elemento corrente non supera
+il target residuo, viene selezionato e sottratto
+da quest'ultimo. In caso contrario, viene scartato.
+
+Pseudocodice:
+
+GREEDY(S, T):
+        x = vettore di n zeri
+        r = T
+
+        for i = n down to 1:
+            if s[i] <= r:
+                x[i] = 1
+                r = r - s[i]
+
+        if r == 0:
+            return x
+
+        return FAILURE
+
+
+ ### 2.3 Dimostrazione di correttezza
+
+ Siano $r$ il target residuo e $s_i$ il maggiore
+elemento ancora disponibile.
+
+Se $r \geq s_i$, per la proprietà di supercrescenza:
+
+$$
+\sum_{j=1}^{i-1}s_j < s_i \leq r
+$$
+
+Pertanto, nessuna combinazione degli elementi precedenti
+può raggiungere il target residuo senza includere $s_i$.
+La selezione di tale elemento è dunque necessaria
+per ogni eventuale soluzione.
+
+Se invece $r < s_i$, l'inclusione dell'elemento
+supererebbe il target residuo. L'elemento deve quindi
+essere necessariamente escluso.
+
+Applicando ricorsivamente questo ragionamento,
+l'algoritmo determina ogni componente del vettore
+soluzione senza necessità di esplorare scelte alternative.
+
+Se al termine dell'algoritmo il target residuo è zero,
+il vettore ottenuto è una soluzione valida.
+In caso contrario, non esiste alcuna soluzione esatta.
+
+### 2.4 Unicità della soluzione
+
+Poiché a ogni iterazione la scelta di includere
+o escludere un elemento è determinata univocamente
+dal valore del target residuo, ogni eventuale
+soluzione è unica.
+
+La proprietà sarà fondamentale per garantire
+la correttezza della decifratura nel crittosistema.
+
+### 2.5 Analisi della complessità
+
+L'algoritmo visita ciascun elemento una sola volta
+ed esegue un numero costante di operazioni
+aritmetiche per iterazione.
+
+La complessità temporale, in termini di operazioni
+aritmetiche, è pertanto:
+
+$$
+O(n)
+$$
+
+La complessità spaziale è $O(n)$ considerando
+il vettore di output, mentre lo spazio ausiliario
+necessario è costante.
+
+Il costo effettivo delle operazioni aritmetiche
+dipende dalla lunghezza in bit degli interi coinvolti.
+
+### 2.6 Collegamento con Merkle-Hellman
+
+La costruzione del crittosistema di Merkle-Hellman
+si basa sulla possibilità di trasformare modularmente
+una sequenza supercrescente in una sequenza pubblica
+che non possiede necessariamente tale proprietà.
+
+La conoscenza della sequenza privata e dei parametri
+della trasformazione consente al destinatario
+di ricondurre il problema a un'istanza risolvibile
+mediante l'algoritmo greedy.
+
+
+
+## Riferimenti bibliografici
+
+- R. M. Karp, *Reducibility Among Combinatorial Problems*, 1972.
+- [Caltech - Computational Complexity, Lecture 22](https://users.cms.caltech.edu/~umans/cs21/lec22.pdf).
+- R. C. Merkle, M. E. Hellman,
+  [Hiding Information and Signatures in Trapdoor Knapsacks](https://ee.stanford.edu/~hellman/publications/30.pdf),
+  IEEE Transactions on Information Theory, 1978.
 
