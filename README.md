@@ -43,7 +43,7 @@ la complessità computazionale e le vulnerabilità.
 
 ## Roadmap
 
-- [ ] Fase 1 - Formalizzazione teorica e progettazione
+- [x] Fase 1 - Formalizzazione teorica e progettazione
 - [ ] Fase 2 - Implementazione del crittosistema
 - [ ] Fase 3 - Cifranalisi e analisi algoritmica
 - [ ] Fase 4 - Benchmarking e relazione finale
