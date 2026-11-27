@@ -648,6 +648,238 @@ nel presente progetto come caso di studio
 algoritmico e didattico, non come soluzione
 crittografica sicura o post-quantistica.
 
+## 5. Correttezza e complessità del crittosistema
+
+### 5.1 Teorema di correttezza
+
+Per ogni coppia di chiavi validamente generata:
+
+$$
+(pk,sk)\leftarrow\mathsf{Gen}(1^n)
+$$
+
+e per ogni messaggio $m\in\mathcal{M}_n$,
+il crittosistema soddisfa la seguente proprietà:
+
+$$
+\mathsf{Dec}(sk,\mathsf{Enc}(pk,m))=m
+$$
+
+### 5.2 Dimostrazione
+
+Sia $m=(m_1,\ldots,m_n)\in\{0,1\}^n$
+un messaggio appartenente allo spazio dei messaggi.
+
+Per definizione dell'algoritmo di cifratura:
+
+$$
+C=\sum_{i=1}^{n}m_i p_i
+$$
+
+Per costruzione della chiave pubblica:
+
+$$
+p_i\equiv s_iW\pmod Q
+$$
+
+Sostituendo nella precedente espressione:
+
+$$
+C\equiv W\sum_{i=1}^{n}m_i s_i\pmod Q
+$$
+
+Poiché $\gcd(W,Q)=1$, esiste l'inverso
+moltiplicativo modulare di $W$.
+
+Moltiplicando entrambi i membri per tale inverso:
+
+$$
+CW^{-1}\equiv
+WW^{-1}\sum_{i=1}^{n}m_i s_i\pmod Q
+$$
+
+Essendo:
+
+$$
+WW^{-1}\equiv1\pmod Q
+$$
+
+si ottiene:
+
+$$
+CW^{-1}\equiv\sum_{i=1}^{n}m_i s_i\pmod Q
+$$
+
+Inoltre, poiché $m_i\in\{0,1\}$ e per costruzione
+$Q>\sum_{i=1}^{n}s_i$, vale:
+
+$$
+0\leq\sum_{i=1}^{n}m_i s_i<Q
+$$
+
+Pertanto, il residuo non negativo della precedente
+espressione coincide con la somma privata:
+
+$$
+C'=(CW^{-1})\bmod Q
+=\sum_{i=1}^{n}m_i s_i
+$$
+
+La sequenza privata $S$ è supercrescente.
+Per le proprietà dimostrate nella Sezione 2,
+l'algoritmo greedy individua l'unica soluzione
+del problema Subset Sum associato al target $C'$.
+
+Ne consegue che:
+
+$$
+\mathsf{Greedy}(S,C')=m
+$$
+
+Pertanto:
+
+$$
+\boxed{\mathsf{Dec}(sk,\mathsf{Enc}(pk,m))=m}
+$$
+
+La correttezza è garantita per ogni messaggio
+ammissibile e per ogni coppia di chiavi
+che soddisfa i vincoli di generazione.
+
+### 5.3 Complessità della generazione delle chiavi
+
+La generazione della sequenza supercrescente
+richiede $O(n)$ operazioni aritmetiche,
+mantenendo aggiornata la somma degli elementi
+precedentemente generati.
+
+La costruzione della chiave pubblica richiede
+$n$ moltiplicazioni modulari.
+
+La selezione di $W$ richiede invece il controllo
+della condizione:
+
+$$
+\gcd(W,Q)=1
+$$
+
+Ogni verifica mediante l'algoritmo di Euclide
+richiede al più $O(\log Q)$ passi.
+
+Indicando con $k$ il numero di candidati esaminati
+per selezionare $W$, si ottiene:
+
+$$
+O(n+k\log Q)
+$$
+
+in termini di operazioni aritmetiche,
+escludendo il costo del campionamento casuale.
+
+La complessità complessiva dipende quindi
+anche dalla politica di generazione dei parametri.
+
+### 5.4 Complessità della cifratura
+
+L'algoritmo $\mathsf{Enc}$ calcola il prodotto
+scalare tra due vettori di dimensione $n$:
+
+$$
+C=\sum_{i=1}^{n}m_i p_i
+$$
+
+Poiché $m_i\in\{0,1\}$, il calcolo può essere
+realizzato mediante al più $n$ addizioni.
+
+La complessità temporale in operazioni
+aritmetiche è:
+
+$$
+O(n)
+$$
+
+### 5.5 Complessità della decifratura
+
+L'algoritmo $\mathsf{Dec}$ si articola
+in tre operazioni principali:
+
+1. Calcolo dell'inverso modulare di $W$.
+2. Trasformazione modulare del ciphertext.
+3. Applicazione dell'algoritmo greedy.
+
+Il calcolo dell'inverso modulare tramite
+l'algoritmo euclideo esteso richiede
+$O(\log Q)$ passi.
+
+L'algoritmo greedy richiede invece
+$O(n)$ operazioni aritmetiche.
+
+La complessità temporale complessiva è:
+
+$$
+O(n+\log Q)
+$$
+
+### 5.6 Dimensione delle chiavi e del ciphertext
+
+Sia $B$ il numero di bit necessari
+per rappresentare il modulo $Q$.
+
+Poiché ogni elemento delle sequenze privata
+e pubblica è inferiore a $Q$, la rappresentazione
+delle chiavi richiede complessivamente
+al più $O(nB)$ bit per ciascuna chiave.
+
+Inoltre, per costruzione:
+
+$$
+0\leq C\leq n(Q-1)
+$$
+
+La rappresentazione del ciphertext richiede
+pertanto al più:
+
+$$
+O(B+\log n)
+$$
+
+bit.
+
+Il rapporto tra la dimensione del ciphertext
+e quella del messaggio originale rappresenta
+una delle metriche che saranno analizzate
+durante la fase sperimentale.
+
+### 5.7 Considerazioni sulla complessità in bit
+
+Le complessità precedentemente espresse
+considerano il numero di operazioni aritmetiche.
+
+Tuttavia, il costo delle operazioni su interi
+non è costante quando aumenta la lunghezza
+della loro rappresentazione binaria.
+
+Durante la fase sperimentale sarà quindi necessario
+considerare sia il numero di elementi $n$,
+sia la dimensione in bit dei parametri coinvolti.
+
+### 5.8 Correttezza e sicurezza
+
+La correttezza matematica dello schema non implica
+la sua sicurezza crittografica.
+
+Un crittosistema è corretto quando il destinatario
+legittimo può recuperare il messaggio originale.
+
+La sicurezza richiede invece che un avversario
+privo della chiave privata non possa ottenere
+informazioni sul messaggio secondo un preciso
+modello di attacco.
+
+Merkle-Hellman costituisce un esempio di
+crittosistema corretto ma crittograficamente
+non sicuro.
+
 
 
 
