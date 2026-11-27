@@ -4,7 +4,7 @@
 ## Implementazione di Merkle-Hellman, analisi algoritmica e confronto con Learning With Errors
 
 **Corso:** Algoritmi Avanzati  
-**Autore:** [Nome e cognome]
+**Autore:** Alfonso Zappia
 
 ---
 
