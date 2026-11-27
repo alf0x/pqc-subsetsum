@@ -213,6 +213,175 @@ della trasformazione consente al destinatario
 di ricondurre il problema a un'istanza risolvibile
 mediante l'algoritmo greedy.
 
+## 3. Aritmetica modulare e inverso moltiplicativo
+
+### 3.1 Congruenza modulare
+
+Dati due interi $a,b$ e un modulo $Q > 1$,
+si definisce la relazione di congruenza:
+
+$$
+a \equiv b \pmod Q
+$$
+
+se e solo se $Q$ divide la differenza $a-b$.
+
+L'operazione modulo permette di rappresentare
+un intero mediante il suo resto non negativo
+rispetto alla divisione per $Q$.
+
+La congruenza modulare è compatibile con
+le operazioni di somma e moltiplicazione.
+
+### 3.2 Massimo comune divisore
+
+Il massimo comune divisore di due interi positivi
+$a$ e $b$, indicato con $\gcd(a,b)$, è il maggiore
+intero positivo che divide entrambi.
+
+Due interi sono detti coprimi se:
+
+$$
+\gcd(a,b)=1
+$$
+
+L'algoritmo di Euclide calcola il massimo comune
+divisore sfruttando la seguente proprietà:
+
+$$
+\gcd(a,b)=\gcd(b,a\bmod b)
+$$
+
+Il procedimento termina quando il secondo operando
+assume valore zero.
+
+### 3.3 Inverso moltiplicativo modulare
+
+L'inverso moltiplicativo di un intero $W$
+rispetto al modulo $Q$ è un intero $W^{-1}$ tale che:
+
+$$
+W \cdot W^{-1} \equiv 1 \pmod Q
+$$
+
+L'inverso esiste se e solo se:
+
+$$
+\gcd(W,Q)=1
+$$
+
+Tale condizione deriva dall'identità di Bézout,
+secondo cui esistono due interi $u$ e $v$ tali che:
+
+$$
+Wu+Qv=\gcd(W,Q)
+$$
+
+Se $W$ e $Q$ sono coprimi, si ottiene:
+
+$$
+Wu+Qv=1
+$$
+
+Applicando il modulo $Q$ a entrambi i membri:
+
+$$
+Wu \equiv 1 \pmod Q
+$$
+
+Pertanto, l'inverso moltiplicativo è dato da:
+
+$$
+W^{-1}=u\bmod Q
+$$
+
+Viceversa, se l'inverso esiste, ogni divisore
+comune di $W$ e $Q$ deve dividere anche 1.
+Ne segue che i due interi sono coprimi.
+
+### 3.4 Algoritmo euclideo esteso
+
+L'algoritmo euclideo esteso costituisce
+un'estensione dell'algoritmo di Euclide.
+
+Oltre al massimo comune divisore, restituisce
+i coefficienti dell'identità di Bézout.
+
+Pseudocodice:
+
+    EXTENDED_GCD(a, b):
+        if b == 0:
+            return (a, 1, 0)
+
+        (g, u, v) = EXTENDED_GCD(b, a mod b)
+
+        return (g, v, u - floor(a / b) * v)
+
+Il risultato è una tripla $(g,u,v)$ tale che:
+
+$$
+g=\gcd(a,b)=au+bv
+$$
+
+Per il calcolo dell'inverso modulare si utilizza
+il coefficiente associato a $W$, a condizione
+che il massimo comune divisore sia uguale a 1.
+
+Assumendo $1 \leq W < Q$, il numero di passi
+dell'algoritmo è:
+
+$$
+O(\log Q)
+$$
+
+Il costo effettivo delle operazioni dipende
+dalla lunghezza in bit degli interi coinvolti.
+
+### 3.5 Trasformazione modulare di una sequenza
+
+Data una sequenza supercrescente $S$, si scelgono
+due interi positivi $Q$ e $W$ tali che:
+
+$$
+Q>\sum_{i=1}^{n}s_i
+$$
+
+$$
+1 \leq W < Q
+$$
+
+$$
+\gcd(W,Q)=1
+$$
+
+La sequenza pubblica $P=(p_1,\ldots,p_n)$
+viene ottenuta mediante la trasformazione:
+
+$$
+p_i=(s_i W)\bmod Q
+$$
+
+La sequenza risultante non è necessariamente
+supercrescente.
+
+La conoscenza dell'inverso modulare di $W$
+consente di invertire la trasformazione:
+
+$$
+s_i=(p_iW^{-1})\bmod Q
+$$
+
+La condizione imposta sul modulo $Q$ garantisce
+che ogni elemento originale sia inferiore
+al modulo stesso.
+
+Questa trasformazione costituisce il fondamento
+matematico del crittosistema di Merkle-Hellman,
+ma non rappresenta da sola una garanzia
+di sicurezza crittografica.
+
+
+
 
 
 ## Riferimenti bibliografici
@@ -222,4 +391,5 @@ mediante l'algoritmo greedy.
 - R. C. Merkle, M. E. Hellman,
   [Hiding Information and Signatures in Trapdoor Knapsacks](https://ee.stanford.edu/~hellman/publications/30.pdf),
   IEEE Transactions on Information Theory, 1978.
+- MIT OpenCourseWare, [Principles of Discrete Applied Mathematics - Lecture 10: Modular Arithmetic](https://ocw.mit.edu/courses/18-200-principles-of-discrete-applied-mathematics-spring-2024/resources/18200-lecture-10-version-3_mp4/), 2024.
 
