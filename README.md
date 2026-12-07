@@ -1,347 +1,227 @@
-
 # PQC-SubsetSum
 
 ### Algoritmi Avanzati — Progetto universitario
 
-Implementazione e analisi sperimentale del crittosistema
-storico di Merkle-Hellman, basato sul problema SubsetSum,
-con approfondimenti sulla programmazione dinamica,
-il backtracking e Learning With Errors (LWE).
+Implementazione e analisi sperimentale del crittosistema storico di **Merkle–Hellman**, basato sul problema **SubsetSum**, con un confronto tra programmazione dinamica e backtracking e un'introduzione a **Learning With Errors (LWE)**.
 
 **Python 3.11+ · 327 test superati · 72 esperimenti · 9 grafici**
 
-> **Avvertenza:** il progetto ha finalità esclusivamente
-> didattiche. Merkle-Hellman non è un crittosistema
-> post-quantistico sicuro e non deve essere utilizzato
-> per proteggere dati reali.
-
----
-
-## Panoramica
-
-Il progetto studia il rapporto tra complessità
-computazionale e crittografia a chiave pubblica
-attraverso la formalizzazione, l'implementazione
-e l'analisi sperimentale di algoritmi relativi
-al problema SubsetSum.
-
-La costruzione utilizza una sequenza super-crescente
-privata, trasformata modularmente per ottenere
-la chiave pubblica.
-
-Le operazioni crittografiche legittime vengono
-confrontate con algoritmi generici di risoluzione
-del problema SubsetSum.
-
-Il progetto comprende inoltre una dimostrazione
-di Learning With Errors, finalizzata a illustrare
-il ruolo del rumore nella crittografia basata
-sui reticoli.
-
-## Relazione finale
-
-La relazione completa comprende la formalizzazione
-matematica, l'analisi delle complessità, la metodologia
-sperimentale, i risultati e le considerazioni
-critiche sulla sicurezza.
+> [!WARNING]
+> Il progetto ha finalità esclusivamente didattiche. Merkle–Hellman è un crittosistema insicuro e non deve essere utilizzato per proteggere dati reali. La dimostrazione di LWE non implementa un crittosistema post-quantistico completo.
 
 **[Consulta la relazione finale](docs/report.md)**
 
----
+## Obiettivi
 
-## Funzionalità
+Il progetto studia il rapporto tra complessità computazionale e crittografia a chiave pubblica attraverso tre attività:
 
-- Generazione di sequenze super-crescenti.
-- Generazione delle chiavi mediante Gen().
-- Cifratura mediante Enc().
-- Decifratura mediante Dec().
-- Calcolo dell'inverso modulare tramite
-  algoritmo euclideo esteso.
-- Attacco mediante programmazione dinamica.
-- Attacco mediante backtracking e potatura.
-- Gestione esplicita dei limiti computazionali.
-- Dimostrazione Learning With Errors.
-- Benchmark riproducibili mediante seed.
-- Misurazione dei tempi e delle allocazioni di memoria.
-- Esportazione dei risultati in formato CSV.
-- Analisi statistica e generazione dei grafici.
-- Interfaccia a riga di comando unificata.
-- Suite automatica di test.
+- Implementazione di Merkle–Hellman mediante le funzioni `Gen()`, `Enc()` e `Dec()`, sfruttando sequenze supercrescenti e aritmetica modulare.
+- Analisi di due algoritmi generici per il recupero del messaggio a partire dalla chiave pubblica e dal cifrato: programmazione dinamica e backtracking con potatura.
+- Dimostrazione del ruolo del rumore in Learning With Errors, un problema alla base di diversi schemi di crittografia post-quantistica.
 
----
+Per un messaggio binario $m$ e una chiave pubblica $PK=(p_1,\ldots,p_n)$, il cifrato di Merkle–Hellman è
+
+$$
+C = \sum_{i=1}^{n} m_i p_i.
+$$
+
+Recuperare il messaggio dai soli pesi pubblici e dal cifrato equivale a trovare una soluzione della corrispondente istanza di SubsetSum.
 
 ## Installazione
 
-### Requisiti
+**Requisiti:** Python 3.11 o superiore, Git e pip.
 
-- Python 3.11 o superiore.
-- Git.
-- pip.
+Dopo aver clonato la repository dal pulsante **Code** di GitHub, entrare nella directory del progetto e creare un ambiente virtuale.
 
-Clonare la repository attraverso il pulsante
-**Code** di GitHub ed entrare nella directory
-del progetto.
-
-### Creazione del virtual environment
-
-    python -m venv .venv
+```bash
+python -m venv .venv
+```
 
 Attivazione su Linux con Fish:
 
-    source .venv/bin/activate.fish
+```fish
+source .venv/bin/activate.fish
+```
 
-Attivazione su Linux con Bash o Zsh:
+Oppure, con Bash o Zsh:
 
-    source .venv/bin/activate
+```bash
+source .venv/bin/activate
+```
 
-### Installazione del progetto
+Installare il progetto e le dipendenze di sviluppo:
 
-    python -m pip install -e .
-    python -m pip install -r requirements-dev.txt
+```bash
+python -m pip install -e .
+python -m pip install -r requirements-dev.txt
+```
 
-Il core crittografico e gli algoritmi di
-crittanalisi utilizzano la libreria standard Python.
-
-Matplotlib viene utilizzato per la rappresentazione
-grafica dei benchmark, mentre pytest viene utilizzato
-per la verifica automatica.
-
----
+Il core crittografico e gli algoritmi di attacco utilizzano la libreria standard Python. Matplotlib è utilizzato per i grafici e pytest per i test.
 
 ## Utilizzo
 
-Il progetto espone un'interfaccia unificata
-attraverso il comando:
+L'interfaccia a riga di comando è accessibile tramite:
 
-    pqc-subsetsum --help
+```bash
+pqc-subsetsum --help
+```
 
-In alternativa:
-
-    python -m pqc_subsetsum --help
-
-### Comandi disponibili
-
-| Comando | Descrizione |
+| Comando | Funzionalità |
 |---|---|
-| demo | Dimostrazione del crittosistema |
-| attack | Esecuzione degli attacchi SubsetSum |
-| lwe | Dimostrazione Learning With Errors |
-| benchmark | Esecuzione della campagna sperimentale |
-| plot | Analisi statistica e generazione dei grafici |
+| `demo` | Generazione delle chiavi, cifratura e decifratura |
+| `attack` | Attacchi mediante programmazione dinamica e backtracking |
+| `lwe` | Dimostrazione di Learning With Errors |
+| `benchmark` | Esecuzione della campagna sperimentale |
+| `plot` | Elaborazione dei risultati e generazione dei grafici |
 
-### 1. Dimostrazione del crittosistema
+In alternativa, è possibile utilizzare `python -m pqc_subsetsum`.
 
-    pqc-subsetsum demo --message 10110010 --seed 42
+### Merkle–Hellman
 
-Il comando genera le chiavi, cifra il messaggio
-e verifica la correttezza della decifratura.
+```bash
+pqc-subsetsum demo --message 10110010 --seed 42
+```
 
 Esempio di risultato:
 
-    Original message: 10110010
-    Ciphertext: 5154
-    Recovered message: 10110010
-    Correctness: PASS
+```text
+Original message: 10110010
+Ciphertext: 5154
+Recovered message: 10110010
+Correctness: PASS
+```
 
-È possibile generare un messaggio casuale
-specificando la dimensione del blocco:
+Per generare un messaggio casuale di dimensione specificata:
 
-    pqc-subsetsum demo --size 32
+```bash
+pqc-subsetsum demo --size 32
+```
 
-### 2. Attacchi SubsetSum
+### Attacchi SubsetSum
 
-Esecuzione simultanea degli attacchi mediante
-programmazione dinamica e backtracking:
+```bash
+pqc-subsetsum attack --message 10110010 --gap-max 1
+```
 
-    pqc-subsetsum attack --message 10110010 --gap-max 1
+È possibile eseguire un singolo algoritmo o configurare i limiti di risorse:
 
-Esecuzione del solo attacco DP:
+```bash
+pqc-subsetsum attack --size 8 --algorithm dp
+pqc-subsetsum attack --size 20 --algorithm backtracking
+pqc-subsetsum attack --size 32 --max-cells 1000000 --max-nodes 100000
+```
 
-    pqc-subsetsum attack --size 8 --algorithm dp
-
-Esecuzione del solo attacco backtracking:
-
-    pqc-subsetsum attack --size 20 --algorithm backtracking
-
-Configurazione dei limiti computazionali:
-
-    pqc-subsetsum attack --size 32 --max-cells 1000000 --max-nodes 100000
-
-Gli stati restituiti dagli attacchi sono:
-
-| Stato | Descrizione |
+| Stato | Significato |
 |---|---|
-| FOUND | Soluzione individuata |
-| NO_SOLUTION | Nessuna soluzione esistente |
-| LIMIT_REACHED | Limite computazionale raggiunto |
+| `found` | Soluzione individuata |
+| `no_solution` | Nessuna soluzione esistente |
+| `limit_reached` | Limite computazionale raggiunto |
 
-Il raggiungimento di un limite non rappresenta
-una prova di sicurezza crittografica.
+### Learning With Errors
 
-### 3. Learning With Errors
+```bash
+pqc-subsetsum lwe
+```
 
-    pqc-subsetsum lwe
+La dimostrazione confronta un sistema lineare modulare privo di rumore con la sua versione perturbata:
 
-La dimostrazione confronta la risoluzione di
-un sistema lineare modulare privo di rumore
-con quella di un sistema perturbato.
+```text
+Noiseless status: unique
+Noisy status: inconsistent
+```
 
-Risultato dell'istanza dimostrativa:
-
-    Noiseless status: unique
-    Noisy status: inconsistent
-
-L'esperimento non implementa un crittosistema
-LWE completo, ma illustra l'effetto del rumore
-sulla consistenza delle equazioni.
-
----
+Nell'istanza dimostrativa, il solutore esatto recupera il segreto senza rumore. Quando vengono introdotti errori, il sistema ottenuto ignorandoli risulta inconsistente. L'esperimento illustra il ruolo del rumore, senza dimostrare la difficoltà computazionale di LWE.
 
 ## Analisi sperimentale
 
-La campagna sperimentale comprende:
-
 | Parametro | Configurazione |
 |---|---|
-| Dimensione del blocco | 8-128 bit |
-| gap_max | 1, 16, 256 |
+| Dimensione del messaggio | 8, 12, 16, 20, 24, 32, 64, 128 bit |
+| `gap_max` | 1, 16, 256 |
 | Ripetizioni per configurazione | 3 |
 | Seed principale | 42 |
-| Esperimenti | 72 |
 | Configurazioni | 24 |
+| Esperimenti | 72 |
 | Limite DP | 1.000.000 celle |
 | Limite backtracking | 100.000 nodi |
 
+La campagna misura tempi di esecuzione, picchi delle allocazioni Python, dimensioni delle chiavi e del cifrato e risorse utilizzate dagli attacchi.
+
 ### Risultati principali
 
-| Algoritmo | Completati | Interrotti | Successo |
+| Algoritmo | Istanze risolte | Istanze interrotte | Percentuale risolta |
 |---|---:|---:|---:|
 | Programmazione dinamica | 10 | 62 | 13,89% |
 | Backtracking | 36 | 36 | 50,00% |
 
-La programmazione dinamica raggiunge il limite
-computazionale in tutte le istanze sperimentate
-a partire da 16 bit.
+La programmazione dinamica raggiunge il limite di celle in tutte le istanze sperimentate da 16 bit. Il backtracking risolve tutte le istanze fino a 20 bit e raggiunge il limite di nodi in tutte quelle da 24 bit.
 
-Il backtracking completa tutte le istanze
-fino a 20 bit, mentre raggiunge il limite
-di 100.000 nodi in tutte le istanze
-a partire da 24 bit.
+Questi risultati valgono per le istanze e i limiti sperimentali adottati. I due budget misurano risorse differenti e non costituiscono una misura di sicurezza crittografica.
 
-Questi risultati dipendono dai parametri
-e dai limiti sperimentali adottati.
+#### Programmazione dinamica
 
-### Crescita del fabbisogno di memoria della DP
+![Celle richieste dalla programmazione dinamica](results/plots/04_dp_cells.png)
 
-![Dimensione della tabella DP](results/plots/04_dp_cells.png)
+La tabella di raggiungibilità richiede nominalmente $(n+1)(C+1)$ celle. Il costo $O(nC)$ è pseudopolinomiale perché dipende dal valore numerico del cifrato $C$, non dalla sola lunghezza della sua rappresentazione binaria.
 
-La dimensione nominale della tabella è
-
-$$
-(n+1)(C+1).
-$$
-
-Il costo della programmazione dinamica dipende
-quindi dal valore numerico del ciphertext,
-e non soltanto dalla lunghezza della sua
-rappresentazione binaria.
-
-### Complessità del backtracking
+#### Backtracking
 
 ![Nodi visitati dal backtracking](results/plots/05_backtracking_nodes.png)
 
-Il backtracking non richiede la costruzione
-della tabella bidimensionale utilizzata dalla DP,
-ma presenta una crescita esponenziale dello
-spazio di ricerca nel caso peggiore.
+L'esplorazione per inclusione ed esclusione, pur sfruttando tecniche di potatura, mantiene una complessità temporale esponenziale nel caso peggiore, $O(2^n)$, e uno spazio ausiliario $O(n)$ in termini di stati di ricerca.
 
-### Consultazione dei risultati
+### Risultati e riproducibilità
 
 - [Dataset sperimentale](results/benchmark.csv)
 - [Statistiche aggregate](results/summary.csv)
 - [Grafici completi](results/plots/)
 - [Metodologia sperimentale](docs/benchmarking.md)
-- [Discussione dei risultati](docs/report.md)
 
-### Riproduzione della campagna sperimentale
+Per ripetere la campagna senza sovrascrivere i risultati originali:
 
-Per generare una nuova campagna senza
-sovrascrivere i risultati originali:
+```bash
+pqc-subsetsum benchmark --output results/reproduced/benchmark.csv
+pqc-subsetsum plot --input results/reproduced/benchmark.csv --summary results/reproduced/summary.csv --output-dir results/reproduced/plots
+```
 
-    pqc-subsetsum benchmark --output results/reproduced/benchmark.csv
+I seed rendono riproducibili le istanze generate. Tempi e misure di memoria possono variare in base all'ambiente di esecuzione.
 
-Per elaborare i nuovi risultati:
+## Test e qualità del codice
 
-    pqc-subsetsum plot --input results/reproduced/benchmark.csv --summary results/reproduced/summary.csv --output-dir results/reproduced/plots
-
-Per visualizzare i parametri disponibili:
-
-    pqc-subsetsum benchmark --help
-    pqc-subsetsum plot --help
-
-I seed consentono di riprodurre le istanze.
-Le misure temporali possono variare in funzione
-dell'hardware e delle condizioni di esecuzione.
-
----
-
-## Verifica della correttezza
-
-Eseguire la suite automatica mediante:
-
-    python -m pytest -q
+```bash
+python -m pytest -q
+python -m ruff check .
+```
 
 Risultato della verifica finale:
 
-    327 passed
+```text
+327 passed
+All checks passed!
+```
 
-La suite copre le operazioni crittografiche,
-le proprietà algebriche, gli algoritmi di attacco,
-la dimostrazione LWE, i benchmark, l'analisi
-statistica, la generazione dei grafici e la CLI.
-
----
+La suite copre le operazioni crittografiche, gli algoritmi di attacco, la dimostrazione LWE, i benchmark, l'elaborazione statistica, i grafici e la CLI.
 
 ## Struttura della repository
 
-    pqc-subsetsum/
-    ├── README.md
-    ├── pyproject.toml
-    ├── requirements-dev.txt
-    ├── docs/
-    │   ├── roadmap.md
-    │   ├── theory.md
-    │   ├── architecture.md
-    │   ├── complexity-analysis.md
-    │   ├── benchmarking.md
-    │   └── report.md
-    ├── src/
-    │   └── pqc_subsetsum/
-    │       ├── __init__.py
-    │       ├── __main__.py
-    │       ├── cli.py
-    │       ├── crypto/
-    │       │   ├── models.py
-    │       │   ├── number_theory.py
-    │       │   ├── superincreasing.py
-    │       │   ├── keygen.py
-    │       │   ├── encryptor.py
-    │       │   └── decryptor.py
-    │       ├── attacks/
-    │       │   ├── models.py
-    │       │   ├── dp_attack.py
-    │       │   ├── backtrack.py
-    │       │   └── lwe_demo.py
-    │       └── benchmark/
-    │           ├── runner.py
-    │           └── plotter.py
-    ├── tests/
-    └── results/
-        ├── benchmark.csv
-        ├── summary.csv
-        └── plots/
-
----
+```text
+pqc-subsetsum/
+├── README.md
+├── pyproject.toml
+├── requirements-dev.txt
+├── docs/                    # Documentazione teorica e relazione finale
+├── src/
+│   └── pqc_subsetsum/
+│       ├── cli.py
+│       ├── crypto/          # Gen, Enc, Dec e teoria dei numeri
+│       ├── attacks/         # DP, backtracking e LWE
+│       └── benchmark/       # Runner e plotter
+├── tests/
+└── results/
+    ├── benchmark.csv
+    ├── summary.csv
+    └── plots/
+```
 
 ## Documentazione
 
@@ -352,46 +232,16 @@ statistica, la generazione dei grafici e la CLI.
 | [Architecture](docs/architecture.md) | Progettazione del software |
 | [Complexity Analysis](docs/complexity-analysis.md) | Analisi algoritmica |
 | [Benchmarking](docs/benchmarking.md) | Metodologia sperimentale |
-| [Report](docs/report.md) | Relazione finale |
-
----
-
-## Stato del progetto
-
-- [x] Formalizzazione teorica.
-- [x] Progettazione dell'architettura.
-- [x] Implementazione di Gen(), Enc() e Dec().
-- [x] Implementazione della programmazione dinamica.
-- [x] Implementazione del backtracking.
-- [x] Dimostrazione Learning With Errors.
-- [x] Analisi delle complessità.
-- [x] Campagna sperimentale.
-- [x] Analisi statistica e generazione dei grafici.
-- [x] Interfaccia a riga di comando.
-- [x] Suite automatica di test.
-- [x] Relazione finale.
-
----
+| [Report](docs/report.md) | Relazione finale e discussione dei risultati |
 
 ## Considerazioni sulla sicurezza
 
-Il progetto distingue la correttezza matematica
-di un crittosistema dalla sua sicurezza effettiva.
+La NP-completezza della versione decisionale di SubsetSum non implica che ogni istanza del problema sia difficile da risolvere. La variante base di Merkle–Hellman fu violata da Adi Shamir nel 1982 con un attacco in tempo polinomiale.
 
-La variante base di Merkle-Hellman è stata
-violata mediante un algoritmo polinomiale
-presentato da Adi Shamir nel 1982.
+Il progetto distingue quindi la correttezza matematica di un crittosistema dalla sua sicurezza effettiva. Anche il raggiungimento dei limiti computazionali degli attacchi implementati non dimostra la sicurezza classica o post-quantistica.
 
-La NP-completezza di SubsetSum e il raggiungimento
-dei limiti computazionali degli attacchi
-implementati non costituiscono garanzie
-di sicurezza classica o quantistica.
-
-I riferimenti scientifici e la discussione
-completa sono disponibili nella
-[relazione finale](docs/report.md).
+I riferimenti scientifici e gli approfondimenti sono disponibili nella [relazione finale](docs/report.md).
 
 ---
 
-Progetto universitario realizzato nell'ambito
-del corso di Algoritmi Avanzati.
+Progetto universitario realizzato nell'ambito del corso di **Algoritmi Avanzati**.
